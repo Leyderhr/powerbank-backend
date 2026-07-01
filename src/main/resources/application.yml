@@ -1,0 +1,122 @@
+server:
+  port: ${SERVER_PORT} # 9010
+  #  address: 0.0.0.0
+  servlet:
+    context-path: /powerbank-protocol-v1
+
+spring:
+  application:
+    name: @artifactId@
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    database: postgresql
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: ${DATABASE_URL} #jdbc:postgresql://localhost:5432/powerbank
+    username: ${DATABASE_USERNAME} # postgres
+    password: ${DATABASE_PASSWORD} # lym
+
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+
+  profiles:
+    include: knife4j
+    active: dev
+  #    password: "188b4f15Di5aX1&predis"
+  thymeleaf:
+    cache: false
+    mode: HTML
+
+  mail:
+    host: ${EMAIL_POWERBANK_HOST}
+    port: ${EMAIL_POWERBANK_PORT}
+    username: ${EMAIL_POWERBANK_USERNAME}
+    password: ${EMAIL_POWERBANK_PASSWORD}
+    protocol: smtp
+    default-encoding: UTF-8
+    test-connection: false
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+          starttls:
+            enable: false
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+app:
+  email:
+    from: powerbank@alasoluciones.com
+    reset-expiration-minutes: 30
+  security:
+    password-reset:
+      expiration-minutes: 30
+
+
+security:
+  jwt:
+    key:
+      private: d1015495a3db2e85eb17d547b37249d1addeec83e509e1b072f0c18e51cae0f2
+    user:
+      generator: powerbank-api
+    expiration-ms: 7200000
+
+rentbox:
+  config:
+    dRotationRefer: 15
+    dReturnLocked: 0
+    dHeadConfig: 43
+    dRotationNumber: 4,
+    dRotationEnable: 1,
+    dMotorEnable: 1,
+    dAreaConfig: 00
+  version:
+    main:
+      fileName: 'BST6_ZS_EC20_V6088_0x926C_100520.bin'
+      fileSize: 100520
+      url: http://abc.com/apps/BST6_ZS_EC20_V6088_0x926C_100520.bin
+    control:
+      fileName: 'BST6_ZS_EC20_V6088_0x926C_100520.bin'
+      fileSize: 100520
+      url: http://abc.com/apps/BST6_ZS_EC20_V6088_0x926C_100520.bin
+
+
+logging:
+  level:
+    root: INFO
+    # Controladores IoT - críticos
+    com.dudu.powerbank.protocol.controller.EMQXController: INFO
+    com.dudu.powerbank.protocol.controller.RentboxClientController: INFO
+    
+    # Servicios de negocio - detallados
+    com.dudu.powerbank.business.service.implementation.RentServiceImpl: DEBUG
+    com.dudu.powerbank.business.service.implementation.RentalPointServiceImpl: INFO
+    
+    # Comunicación MQTT - importante
+    com.dudu.powerbank.protocol.service.mqtt: INFO
+    
+    # Seguridad - monitoreo
+    com.dudu.powerbank.security: INFO
+    com.dudu.powerbank.business.service.implementation.AuthServiceImpl: INFO
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: src/main/java/com/dudu/powerbank/logs/powerbank-protocol.log
+  logback:
+    rollingpolicy:
+      max-history: 30
+      file-name-pattern: "src/main/java/com/dudu/powerbank/logs/powerbank-protocol.%d{yyyy-MM-dd}.%i.log.gz"
+
+# nohup java -jar powerbank-protocol-1.0-SNAPSHOT.jar > /data/wwwroot/iot/logs/powerbank-protocol.log 2>&1 &

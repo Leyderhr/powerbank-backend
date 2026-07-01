@@ -1,0 +1,1767 @@
+@startuml
+class com.dudu.powerbank.protocol.config.RentboxConfig {
+- String dRotationRefer
+- String dReturnLocked
+- String dHeadConfig
+- String dRotationNumber
+- String dRotationEnable
+- String dMotorEnable
+- String dAreaConfig
+}
+
+interface com.dudu.powerbank.business.service.interfaces.ICabinetService {
+~ CabinetDTO.CabinetResponseDTO saveCabinet(CabinetDTO.CabinetCreateDTO)
+~ CabinetDTO.CabinetResponseDTO updateCabinet(CabinetDTO.CabinetCreateDTO,Long)
+~ String deleteCabinet(Long)
+~ List<CabinetDTO.CabinetResponseDTO> findAllCabinets()
+~ List<CabinetDTO.CabinetResponseDTO> findAllByOrderByIdAsc()
+~ CabinetDTO.CabinetResponseDTO findCabinetById(Long)
+}
+
+class com.dudu.powerbank.business.service.implementation.PricingConfigServiceImpl {
+- IPricingConfigRepository pricingConfigRepository
+- ModelMapper modelMapper
++ PricingConfigDTO.PricingConfigResponseDTO savePricingConfig(PricingConfigDTO.PricingConfigCreateDTO)
++ PricingConfigDTO.PricingConfigResponseDTO updatePricingConfig(PricingConfigDTO.PricingConfigCreateDTO,Long)
++ String deletePricingConfig(Long)
++ List<PricingConfigDTO.PricingConfigResponseDTO> findAllPricingConfig()
++ List<PricingConfigDTO.PricingConfigResponseDTO> findAllByOrderByIdAsc()
++ List<PricingConfigDTO.PricingConfigResponseDTO> findAllByIsActiveTrue()
++ PricingConfigDTO.PricingConfigResponseDTO findPricingConfigById(Long)
+}
+
+
+class com.dudu.powerbank.protocol.notify.message.UploadAllMessage {
+- String singal
+- String model
+}
+
+class com.dudu.powerbank.business.service.implementation.CabinetServiceImpl {
+- ICabinetRepository cabinetRepository
+- CheckMqttService checkMqttService
+- EMQXApi emqxApi
+- ModelMapper modelMapper
++ CabinetDTO.CabinetResponseDTO saveCabinet(CabinetDTO.CabinetCreateDTO)
++ CabinetDTO.CabinetResponseDTO updateCabinet(CabinetDTO.CabinetCreateDTO,Long)
++ String deleteCabinet(Long)
++ List<CabinetDTO.CabinetResponseDTO> findAllCabinets()
++ List<CabinetDTO.CabinetResponseDTO> findAllByOrderByIdAsc()
++ CabinetDTO.CabinetResponseDTO findCabinetById(Long)
+- void setHoles(CabinetEntity)
+}
+
+
+class com.dudu.powerbank.business.persistence.entity.PowerbankEntity {
+- Long id
+- boolean state
+- String serialNumber
+- List<RentEntity> rents
+- CabinetEntity cabinet
+}
+
+class com.dudu.powerbank.protocol.controller.NotifyController {
+- HttpServletRequest request
++ void testIot(String)
+}
+
+
+class com.dudu.powerbank.business.persistence.entity.RentEntity {
+- Long id
+- State state
+- float totalCost
+- LocalDateTime startTime
+- LocalDateTime endTime
+- LocalDateTime expectedEndTime
+- Boolean promotionApplied
+- UserEntity user
+- CabinetEntity cabinet
+- List<PowerbankEntity> powerbanks
+- PricingConfigEntity pricingConfig
+- AppliedPromotionEntity appliedPromotion
+}
+
+class com.dudu.powerbank.business.presentation.controller.RentalPointController {
+- RentalPointServiceImpl rentalPointService
++ ResponseEntity<?> createRentalPoint(RentalPointDTO.RentalPointCreateDTO,BindingResult)
++ ResponseEntity<?> updateRentalPoint(RentalPointDTO.RentalPointCreateDTO,BindingResult,Long)
++ ResponseEntity<?> deleteRentalPoint(Long)
++ ResponseEntity<?> findAllRentalPoints()
++ ResponseEntity<?> findRentalPointById(Long)
++ ResponseEntity<?> assignSalesmanToRentalPoint(Long,Long)
++ ResponseEntity<?> assignCabinetToRentalPoint(Long,Long)
++ ResponseEntity<?> getAvailableRentalPoints()
++ ResponseEntity<?> handleTypeMismatch(MethodArgumentTypeMismatchException)
+}
+
+
+enum com.dudu.powerbank.business.persistence.entity.State {
++  ACTIVE
++  COMPLETED
++  CANCELLED
+}
+
+class com.dudu.powerbank.protocol.service.RentboxClientService {
+~ EMQXApi emqxApi
+~ RentboxConfig rentboxConfig
+~ Environment env
++ ConnectInfo getConnectInfo(String)
++ String getMainVersionStr()
++ String getControlVersionStr()
+}
+
+
+interface com.dudu.powerbank.business.service.interfaces.IRentService {
+~ RentDTO.RentResponseDTO saveRent(RentDTO.RentCreateDTO,String)
+~ RentDTO.RentResponseDTO updateRent(RentDTO.RentCreateDTO,Long)
+~ List<RentDTO.RentResponseDTO> findAllRents()
+~ List<RentDTO.RentResponseDTO> findAllByOrderByIdAsc()
+~ List<RentEntity> findByStateAndPowerbanks_SerialNumber(State,String)
+~ RentDTO.RentResponseDTO findRentById(Long)
+~ String deleteRent(Long)
+}
+
+class com.dudu.powerbank.protocol.service.mqtt.PupupHoleMqttService {
+- EMQXApi emqxApi
++ MqttVO.PopupHoleVO sendMessage(String,String,Integer)
+- void handlerMessage(String,String)
++ MqttVO.PopupHoleVO replyMessage(String,String)
+}
+
+
+class com.dudu.powerbank.business.service.implementation.AccountActivationTokenServiceImpl {
+- IAccountActivationTokenRepository tokenRepository
+- IUserRepository userRepository
++ String createActivationToken(UserEntity)
++ void activateAccount(String)
++ void cleanupExpiredTokens()
+}
+
+
+class com.dudu.powerbank.protocol.config.RedisConfig {
+~ RedisTemplate<String,Object> redisTemplate(RedisConnectionFactory)
+}
+
+class com.dudu.powerbank.protocol.controller.RentboxClientController {
+~ RentboxClientService rentboxClientService
+~ HttpServletRequest request
+~ RentboxConfig rentboxConfig
+~ NotityService notityService
+- EMQXConfig emqxConfig
++ R<String> connect(RentboxClientDTO.ConnectDTO)
++ ConnectResponseDTO volinksConnect(String,String,String,String,String,String)
++ R<String> config(RentboxClientDTO.ConfigDTO,String)
++ R<String> _return(RentboxClientDTO.ReturnDTO)
++ R<String> upload(RentboxClientDTO.UploadDTO,byte[])
++ R<String> versionMain()
++ R<String> versionControl()
+}
+
+
+class com.dudu.powerbank.protocol.controller.UIController {
++ String indexHtml(Model)
+}
+
+class com.dudu.powerbank.business.presentation.controller.AuthController {
+- AuthServiceImpl authService
+- IEmailService emailService
++ ResponseEntity<?> login(LoginDTO.LoginRequestDTO)
++ ResponseEntity<?> testEmail()
++ ResponseEntity<?> logout()
++ ResponseEntity<?> forgotPassword(ForgotPasswordDTO)
++ ResponseEntity<?> resetPassword(ResetPasswordDTO)
++ ResponseEntity<?> changePassword(String,ResetPasswordDTO)
++ ResponseEntity<?> validateResetToken(String)
++ ResponseEntity<?> activateAccount(String)
+}
+
+
+interface com.dudu.powerbank.business.service.interfaces.IEmailService {
+~ void sendPasswordResetEmail(String,String,String)
+~ void sendAccountActivationEmail(String,String,String)
+~ void sendWelcomeEmail(String,String)
+}
+
+class com.dudu.powerbank.protocol.config.NotifyConfig {
+- List<Notify> notifyList
++ List<Notify> getEnabledNotifyList()
+}
+
+
+class com.dudu.powerbank.protocol.config.NotifyConfig$Notify {
+- String url
+- Long timeout
+- Boolean enabled
+}
+
+class com.dudu.powerbank.protocol.controller.MqttController {
+- CheckMqttService checkMqttService
+- PupupHoleMqttService pupupHoleMqttService
+- PupupSnMqttService pupupSnMqttService
+- UploadAllMqttService uploadAllMqttService
+- RebootMqttService rebootMqttService
++ R<MqttVO.CheckVO> sendCheck(MqttDTO.SendCheckDTO)
++ R<MqttVO.CheckVO> sendCheckAll(MqttDTO.SendCheckDTO)
++ R<MqttVO.CheckVO> replyCheck(MqttDTO.ReplyCheckDTO)
++ R<MqttVO.PopupHoleVO> sendPopupHole(MqttDTO.SendPopupHoleDTO)
++ R<MqttVO.PopupHoleVO> replyPopupHole(MqttDTO.ReplyPopupHoleDTO)
++ R<MqttVO.PopupSnVO> sendPopupSn(MqttDTO.SendPopupSnDTO)
++ R<MqttVO.PopupSnVO> replyPopupSn(MqttDTO.ReplyPopupSnDTO)
++ R<MqttVO.UploadAllVO> sendUploadAll(MqttDTO.SendUploadAllDTO)
++ R<MqttVO.UploadAllVO> replyUploadAll(MqttDTO.ReplyUploadAllDTO)
++ R<MqttVO.RebootVO> sendReboot(MqttDTO.SendRebootDTO)
++ R<MqttVO.RebootVO> replyReboot(MqttDTO.ReplyRebootDTO)
+}
+
+
+class com.dudu.powerbank.security.filter.JwtTokenValidator {
+- JwtUtils jwtUtils
+# void doFilterInternal(HttpServletRequest,HttpServletResponse,FilterChain)
+}
+
+
+class com.dudu.powerbank.business.persistence.entity.AccountActivationTokenEntity {
+- Long id
+- String token
+- UserEntity user
+- LocalDateTime expiryDate
+- boolean used
+- void onCreate()
++ boolean isExpired()
++ boolean isValid()
+}
+
+
+enum com.dudu.powerbank.business.persistence.entity.UserType {
++  NEW
++  REGULAR
++  ALL
+}
+
+class com.dudu.powerbank.business.persistence.entity.RentalPointEntity {
+- Long id
+- String name
+- String address
+- Double latitude
+- Double longitude
+- LocalTime openingTime
+- LocalTime closingTime
+- String operatingDays
+- String contactPhone
+- String contactEmail
+- String description
+- List<CabinetEntity> cabinets
+- List<UserEntity> salesmen
++ boolean isOpen()
+}
+
+
+interface com.dudu.powerbank.business.service.interfaces.IPromotionService {
+~ PromotionDTO.PromotionResponseDTO savePromotion(PromotionDTO.PromotionCreateDTO)
+~ PromotionDTO.PromotionResponseDTO updatePromotion(PromotionDTO.PromotionCreateDTO,Long)
+~ String deletePromotion(Long)
+~ List<PromotionDTO.PromotionResponseDTO> findAllPromotions()
+~ List<PromotionDTO.PromotionResponseDTO> findAllByOrderByIdAsc()
+~ List<PromotionEntity> findApplicablePromotions(UserEntity,LocalDate)
+~ PromotionDTO.PromotionResponseDTO findPromotionById(Long)
+}
+
+interface com.dudu.powerbank.business.service.interfaces.IRentalPointService {
+~ RentalPointDTO.RentalPointResponseDTO saveRentalPoint(RentalPointDTO.RentalPointCreateDTO)
+~ RentalPointDTO.RentalPointResponseDTO updateRentalPoint(RentalPointDTO.RentalPointCreateDTO,Long)
+~ String deleteRentalPoint(Long)
+~ List<RentalPointDTO.RentalPointResponseDTO> findAllRentalPoints()
+~ List<RentalPointDTO.RentalPointSummaryDTO> findAllByOrderByIdAsc()
+~ RentalPointDTO.RentalPointResponseDTO findRentalPointById(Long)
+~ RentalPointDTO.RentalPointResponseDTO assignSalesmanToRentalPoint(Long,Long)
+~ RentalPointDTO.RentalPointResponseDTO assignCabinetToRentalPoint(Long,Long)
+~ List<RentalPointDTO.RentalPointSummaryDTO> getAvailableRentalPoints()
+}
+
+class com.dudu.powerbank.business.presentation.dto.RentDTO {
+}
+class com.dudu.powerbank.business.presentation.dto.RentDTO$RentCreateDTO {
+- int cantHours
+- int cantPowerbank
+}
+
+class com.dudu.powerbank.business.presentation.dto.RentDTO$RentSummaryDTO {
+- Long id
+- State state
+- float costPerHour
+- float totalCost
+- LocalDateTime startTime
+- LocalDateTime endTime
+- LocalDateTime expectedEndTime
+}
+
+class com.dudu.powerbank.business.presentation.dto.RentDTO$RentResponseDTO {
+- Long id
+- State state
+- float totalCost
+- LocalDateTime startTime
+- LocalDateTime endTime
+- LocalDateTime expectedEndTime
+- PricingConfigDTO.PricingConfigResponseDTO pricingConfig
+- UserDTO.UserSummaryDTO user
+- List<PowerbankDTO.PowerbankSummaryDTO> powerbank
+- Boolean promotionApplied
+- AppliedPromotionDTO.AppliedPromotionSummaryDTO appliedPromotion
+}
+
+class com.dudu.powerbank.business.presentation.controller.PowerbankController {
+- PowerbankServiceImpl powerbankServiceImpl
++ ResponseEntity<?> createPowerBank(PowerbankDTO.PowerbankCreateDTO,BindingResult)
++ ResponseEntity<?> updatePowerBank(PowerbankDTO.PowerbankCreateDTO,BindingResult,Long)
++ ResponseEntity<?> deletePowerBank(Long)
++ ResponseEntity<?> findAllPowerBanks()
++ ResponseEntity<?> findPowerBankById(Long)
++ ResponseEntity<?> handleTypeMismatch(MethodArgumentTypeMismatchException)
+}
+
+
+class com.dudu.powerbank.business.presentation.dto.UserDTO {
+}
+class com.dudu.powerbank.business.presentation.dto.UserDTO$UserCreateDTO {
+- String username
+- String password
+- String email
+- Set<String> roles
+}
+
+class com.dudu.powerbank.business.presentation.dto.UserDTO$UserSummaryDTO {
+- Long id
+- String username
+- String password
+- String email
+- boolean status
+- Float accountBalance
+- Integer totalRentals
+- LocalDateTime createdAt
+}
+
+class com.dudu.powerbank.business.presentation.dto.UserDTO$UserResponseDTO {
+- Long id
+- String username
+- String password
+- String email
+- UserType userType
+- boolean status
+- Float accountBalance
+- Integer totalRentals
+- LocalDateTime createdAt
+- LocalDate lastRentalDate
+- List<RentDTO.RentSummaryDTO> rents
+- Set<String> roles
+}
+
+class com.dudu.powerbank.business.presentation.dto.UserDTO$UserUpdateBalanceDTO {
+- Long id
+- Float accountBalance
+}
+
+class com.dudu.powerbank.business.persistence.entity.CabinetEntity {
+- Long id
+- String imei
+- boolean state
+- Integer availableSlots
+- String simUUID
+- Integer cantHole
+- boolean online
+- List<PowerbankEntity> powerbanksList
+- RentalPointEntity rentalPoint
+}
+
+interface com.dudu.powerbank.business.persistence.repository.IPowerbankRepository {
+~ List<PowerbankEntity> findAllByOrderByIdAsc()
+~ PowerbankEntity findBySerialNumber(String)
+}
+
+class com.dudu.powerbank.business.service.implementation.RentalPointServiceImpl {
+- IRentalPointRepository rentalPointRepository
+- IUserRepository userRepository
+- ICabinetRepository cabinetRepository
+- ModelMapper modelMapper
++ RentalPointDTO.RentalPointResponseDTO saveRentalPoint(RentalPointDTO.RentalPointCreateDTO)
++ RentalPointDTO.RentalPointResponseDTO updateRentalPoint(RentalPointDTO.RentalPointCreateDTO,Long)
++ String deleteRentalPoint(Long)
++ List<RentalPointDTO.RentalPointResponseDTO> findAllRentalPoints()
++ List<RentalPointDTO.RentalPointSummaryDTO> findAllByOrderByIdAsc()
++ RentalPointDTO.RentalPointResponseDTO findRentalPointById(Long)
++ RentalPointDTO.RentalPointResponseDTO assignSalesmanToRentalPoint(Long,Long)
++ RentalPointDTO.RentalPointResponseDTO assignCabinetToRentalPoint(Long,Long)
++ List<RentalPointDTO.RentalPointSummaryDTO> getAvailableRentalPoints()
+- RentalPointDTO.RentalPointResponseDTO convertToRentalPointResponseDTO(RentalPointEntity)
+- RentalPointDTO.RentalPointSummaryDTO convertToRentalPointSummaryDTO(RentalPointEntity)
+}
+
+
+class com.dudu.powerbank.PowerbankProtocolApp {
++ {static} void main(String[])
++ ApplicationRunner applicationRunner(WebServerApplicationContext)
+}
+
+class com.dudu.powerbank.business.service.implementation.PowerbankServiceImpl {
+- IPowerbankRepository powerbankRepository
+- ICabinetRepository cabinetRepository
+- ModelMapper modelMapper
++ PowerbankDTO.PowerbankResponseDTO savePowerbank(PowerbankDTO.PowerbankCreateDTO)
++ PowerbankDTO.PowerbankResponseDTO updatePowerBank(PowerbankDTO.PowerbankCreateDTO,Long)
++ String deletePowerBank(Long)
++ List<PowerbankDTO.PowerbankResponseDTO> findAllPowerBanks()
++ List<PowerbankDTO.PowerbankResponseDTO> findAllByOrderByIdAsc()
++ PowerbankDTO.PowerbankResponseDTO findPowerBankById(Long)
++ PowerbankDTO.PowerbankResponseDTO findBySerialNumber(String)
+}
+
+
+class com.dudu.powerbank.protocol.iot.message.reply.Hole {
+- int holeIndex
+- int controlIndex
+- int state
+- float powerbankCurr
+- float powerbankVolt
+- int area
+- String powerbankSn
+- int soc
+- int temp
+- float chargeVolt
+- float chargeCurr
+- int softVersion
+- int sensor
+- byte[] bytes
+- String model
+}
+
+class com.dudu.powerbank.protocol.iot.message.reply.PopupHoleReply {
+- byte[] bytes
+- int controlIndex
+- int holeIndex
+- String state
+- boolean success
+}
+
+class com.dudu.powerbank.business.util.GlobalExceptionHandler {
++ {static} ResponseEntity<?> getResponseEntity(MethodArgumentTypeMismatchException)
+}
+
+class com.dudu.powerbank.business.presentation.dto.RentalPointDTO {
+}
+class com.dudu.powerbank.business.presentation.dto.RentalPointDTO$RentalPointCreateDTO {
+- String name
+- String address
+- Double latitude
+- Double longitude
+- LocalTime openingTime
+- LocalTime closingTime
+- String operatingDays
+- String contactPhone
+- String contactEmail
+- String description
+}
+
+class com.dudu.powerbank.business.presentation.dto.RentalPointDTO$RentalPointResponseDTO {
+- Long id
+- String name
+- String address
+- Double latitude
+- Double longitude
+- LocalTime openingTime
+- LocalTime closingTime
+- String operatingDays
+- String contactPhone
+- String contactEmail
+- String description
+- List<CabinetDTO.CabinetSummaryDTO> cabinets
+- List<UserDTO.UserSummaryDTO> salesmen
+- boolean isOpen
+}
+
+class com.dudu.powerbank.business.presentation.dto.RentalPointDTO$RentalPointSummaryDTO {
+- Long id
+- String name
+- String address
+- Double latitude
+- Double longitude
+- LocalTime openingTime
+- LocalTime closingTime
+- String operatingDays
+- boolean isOpen
+- Integer totalCabinets
+- Integer totalSalesmen
+}
+
+class com.dudu.powerbank.business.presentation.dto.ForgotPasswordDTO {
+- String email
+}
+
+class com.dudu.powerbank.protocol.config.MqttConfig {
+- EMQXConfig emqxConfig
++ MqttConnectOptions mqttConnectOptions()
++ MqttPahoClientFactory mqttClientFactory()
+}
+
+
+class com.dudu.powerbank.business.presentation.dto.ResetPasswordDTO {
+- String token
+- String newPassword
+- String confirmPassword
+}
+
+class com.dudu.powerbank.business.service.implementation.EmailServiceImpl {
+- String frontendUrl
+- String fromEmail
+- JavaMailSender mailSender
+- TemplateEngine templateEngine
++ void sendPasswordResetEmail(String,String,String)
++ void sendAccountActivationEmail(String,String,String)
++ void sendWelcomeEmail(String,String)
+}
+
+
+class com.dudu.powerbank.protocol.notify.message.PopupSnMessage {
+}
+class com.dudu.powerbank.protocol.service.mqtt.RebootMqttService {
++ MqttVO.RebootVO sendMessage(String,String)
++ MqttVO.RebootVO replyMessage(String,String)
+}
+
+class com.dudu.powerbank.business.persistence.entity.PricingConfigEntity {
+- Long id
+- String name
+- Float costPerHour
+- Boolean isActive
+- Float lateReturnPenaltyRate
+- LocalDateTime createdAt
+# void onCreate()
+}
+
+
+class com.dudu.powerbank.business.persistence.entity.PromotionEntity {
+- Long id
+- String name
+- PromotionType type
+- UserType targetUserType
+- Float discountValue
+- Integer freeMinutes
+- Float bonusCredit
+- String applicableDays
+- LocalTime startTime
+- LocalTime endTime
+- Float minBalanceRequired
+- Integer maxUsesPerUser
+- LocalDateTime startDate
+- LocalDateTime endDate
+- Boolean isActive
+- String description
+- LocalDateTime createdAt
+# void onCreate()
+}
+
+
+class com.dudu.powerbank.business.presentation.dto.AppliedPromotionDTO {
+}
+class com.dudu.powerbank.business.presentation.dto.AppliedPromotionDTO$AppliedPromotionCreateDTO {
+- Long user
+- Long promotionRule
+- Long rent
+- LocalDateTime appliedDate
+- Float discountAmount
+- Integer freeMinutesUsed
+- Float bonusCreditGiven
+- Float originalCost
+- Float finalCost
+}
+
+class com.dudu.powerbank.business.presentation.dto.AppliedPromotionDTO$AppliedPromotionSummaryDTO {
+- LocalDateTime appliedDate
+- PromotionDTO.PromotionResponseDTO promotion
+}
+
+class com.dudu.powerbank.business.presentation.dto.AppliedPromotionDTO$AppliedPromotionResponseDTO {
+- Long id
+- UserDTO.UserSummaryDTO user
+- RentDTO.RentResponseDTO rent
+- PromotionDTO.PromotionResponseDTO promotion
+- LocalDateTime appliedDate
+- Float discountAmount
+- Integer freeMinutesUsed
+- Float bonusCreditGiven
+- Float originalCost
+- Float finalCost
+}
+
+class com.dudu.powerbank.business.presentation.controller.UserController {
+- UserServiceImpl userServiceImpl
++ ResponseEntity<?> createUser(UserDTO.UserCreateDTO,BindingResult)
++ ResponseEntity<?> updateUser(UserDTO.UserCreateDTO,BindingResult,Long)
++ ResponseEntity<?> updateAccountBalanceUser(Float,Long)
++ ResponseEntity<?> deleteUser(Long)
++ ResponseEntity<?> findAllUsers()
++ ResponseEntity<?> findUserById(Long)
++ ResponseEntity<?> handleTypeMismatch(MethodArgumentTypeMismatchException)
+}
+
+
+class com.dudu.powerbank.protocol.config.NotityTaskConfig {
++ {static} String NOTITY_TASK_EXECUTOR
++ ThreadPoolTaskExecutor notityTaskExecutor()
+}
+
+
+class com.dudu.powerbank.protocol.dto.MqttDTO {
+}
+class com.dudu.powerbank.protocol.dto.MqttDTO$SendDTO {
+- String clientId
+- String messageId
+}
+
+class com.dudu.powerbank.protocol.dto.MqttDTO$ReplyDTO {
+- String clientId
+- String messageId
+}
+
+class com.dudu.powerbank.protocol.dto.MqttDTO$SendCheckDTO {
+}
+class com.dudu.powerbank.protocol.dto.MqttDTO$ReplyCheckDTO {
+}
+class com.dudu.powerbank.protocol.dto.MqttDTO$SendPopupHoleDTO {
+- Integer hole
+}
+
+class com.dudu.powerbank.protocol.dto.MqttDTO$ReplyPopupHoleDTO {
+}
+class com.dudu.powerbank.protocol.dto.MqttDTO$SendPopupSnDTO {
+- String sn
+}
+
+class com.dudu.powerbank.protocol.dto.MqttDTO$ReplyPopupSnDTO {
+}
+class com.dudu.powerbank.protocol.dto.MqttDTO$SendUploadAllDTO {
+}
+class com.dudu.powerbank.protocol.dto.MqttDTO$ReplyUploadAllDTO {
+}
+class com.dudu.powerbank.protocol.dto.MqttDTO$SendRebootDTO {
+}
+class com.dudu.powerbank.protocol.dto.MqttDTO$ReplyRebootDTO {
+}
+interface com.dudu.powerbank.business.persistence.repository.IRentRepository {
+~ List<RentEntity> findAllByOrderByIdAsc()
+~ List<RentEntity> findByCabinetIn(List<CabinetEntity>)
+~ List<RentEntity> findByStateAndPowerbanks_SerialNumber(State,String)
+}
+
+class com.dudu.powerbank.protocol.iot.EMQXApi {
+~ EMQXConfig emqxConfig
++ OnlineStatus getOnlineStatus(String)
++ LinkedHashMap<String,OnlineStatus> getOnlineStatusList(String)
++ ConnectInfo getConnectInfo(String)
++ HttpResponse sendMessage(String,String,byte[],int)
++ HttpResponse sendMessage(String,String,String,int)
+}
+
+
+enum com.dudu.powerbank.business.persistence.entity.Role {
++  USER
++  ADMIN
++  SALESMAN
+}
+
+interface com.dudu.powerbank.business.persistence.repository.IPasswordResetTokenRepository {
+~ Optional<PasswordResetTokenEntity> findByToken(String)
+~ Optional<PasswordResetTokenEntity> findByTokenAndUsedFalse(String)
+~ Optional<PasswordResetTokenEntity> findByUserAndUsedFalse(UserEntity)
+~ void deleteByUser(UserEntity)
+~ void deleteByExpiryDateBefore(LocalDateTime)
+~ void markTokenAsUsed(String)
+}
+
+class com.dudu.powerbank.security.service.implementation.UserDetailServiceImpl {
+- IUserRepository userRepository
++ UserDetails loadUserByUsername(String)
+}
+
+
+class com.dudu.powerbank.business.presentation.dto.PowerbankDTO {
+}
+class com.dudu.powerbank.business.presentation.dto.PowerbankDTO$PowerbankCreateDTO {
+- String serialNumber
+- Long cabinetID
+}
+
+class com.dudu.powerbank.business.presentation.dto.PowerbankDTO$PowerbankSummaryDTO {
+- Long id
+- String serialNumber
+- boolean state
+- Long cabinetID
+}
+
+class com.dudu.powerbank.business.presentation.dto.PowerbankDTO$PowerbankResponseDTO {
+- Long id
+- boolean state
+- String serialNumber
+- List<RentDTO.RentSummaryDTO> rents
+- CabinetDTO.CabinetSummaryDTO cabinet
+}
+
+class com.dudu.powerbank.business.presentation.controller.RentController {
+- RentServiceImpl rentServiceImpl
++ ResponseEntity<?> createRent(RentDTO.RentCreateDTO,String,BindingResult)
++ ResponseEntity<?> updateRent(RentDTO.RentCreateDTO,BindingResult,Long)
++ ResponseEntity<?> deleteRent(Long)
++ ResponseEntity<?> findAllRents()
++ ResponseEntity<?> findRentById(Long)
++ ResponseEntity<?> getRentsByRentalPoint(Long)
++ ResponseEntity<?> handleTypeMismatch(MethodArgumentTypeMismatchException)
+}
+
+
+class com.dudu.powerbank.protocol.controller.ClientController {
+- EMQXApi emqxApi
++ R<ClientVO.OnlineStatusVO> getOnlineStatus(ClientDTO.GetOnlineStatusDTO)
++ R<List<ClientVO.OnlineStatusVO>> getOnlineStatusList(ClientDTO.GetOnlineStatusListDTO)
+}
+
+
+interface com.dudu.powerbank.business.persistence.repository.IAccountActivationTokenRepository {
+~ Optional<AccountActivationTokenEntity> findByTokenAndUsedFalse(String)
+~ Optional<AccountActivationTokenEntity> findByUserAndUsedFalse(UserEntity)
+~ void deleteByExpiryDateBefore(LocalDateTime)
+}
+
+interface com.dudu.powerbank.business.persistence.repository.IUserRepository {
+~ Optional<UserEntity> findByUsername(String)
+~ List<UserEntity> findAllByOrderByIdAsc()
+~ Optional<UserEntity> findByEmail(String)
+}
+
+interface com.dudu.powerbank.business.service.interfaces.IPricingConfigService {
+~ PricingConfigDTO.PricingConfigResponseDTO savePricingConfig(PricingConfigDTO.PricingConfigCreateDTO)
+~ PricingConfigDTO.PricingConfigResponseDTO updatePricingConfig(PricingConfigDTO.PricingConfigCreateDTO,Long)
+~ String deletePricingConfig(Long)
+~ List<PricingConfigDTO.PricingConfigResponseDTO> findAllPricingConfig()
+~ List<PricingConfigDTO.PricingConfigResponseDTO> findAllByOrderByIdAsc()
+~ List<PricingConfigDTO.PricingConfigResponseDTO> findAllByIsActiveTrue()
+~ PricingConfigDTO.PricingConfigResponseDTO findPricingConfigById(Long)
+}
+
+class com.dudu.powerbank.protocol.notify.message.ReturnMessage {
+}
+class com.dudu.powerbank.protocol.utils.IpAddressUtil {
++ {static} List<String> getIpAddressOfStartUp(WebServerApplicationContext)
++ {static} List<String> getAPIAddressOfStartUp(WebServerApplicationContext)
+}
+
+class com.dudu.powerbank.business.service.implementation.UserServiceImpl {
+- IUserRepository userRepository
+- IRoleRepository roleRepository
+- PasswordEncoder passwordEncoder
+- AuthServiceImpl authService
+- ModelMapper modelMapper
++ UserDTO.UserResponseDTO saveUser(UserDTO.UserCreateDTO)
++ UserDTO.UserResponseDTO updateUser(UserDTO.UserCreateDTO,Long)
++ UserDTO.UserResponseDTO updateUserAccountBalance(Float,Long)
++ String deleteUser(Long)
++ List<UserDTO.UserResponseDTO> findAllUsers()
++ List<UserDTO.UserResponseDTO> findAllByOrderByIdAsc()
++ UserDTO.UserResponseDTO findUserById(Long)
++ UserDTO.UserResponseDTO findUserByUsername(String)
+- UserDTO.UserResponseDTO convertToUserResponseDTO(UserEntity)
+- Set<RoleEntity> getOrCreateRoles(Set<String>)
+}
+
+
+class com.dudu.powerbank.protocol.controller.TestMqttController {
+- MqttService mqttService
++ String testMqtt(String,String)
+}
+
+
+interface com.dudu.powerbank.business.persistence.repository.IAppliedPromotionRepository {
+~ List<AppliedPromotionEntity> findAllByOrderByIdAsc()
+}
+
+class com.dudu.powerbank.business.presentation.controller.RoleController {
+- RoleServiceImpl roleServiceImpl
++ ResponseEntity<?> createRole(RoleDTO.RoleCreateDTO,BindingResult)
++ ResponseEntity<?> updateUser(RoleDTO.RoleCreateDTO,BindingResult,Long)
++ ResponseEntity<?> deleteRole(Long)
++ ResponseEntity<?> findAllRoles()
++ ResponseEntity<?> findRoleById(Long)
++ ResponseEntity<?> findRoleByRoleName(String)
++ ResponseEntity<?> handleTypeMismatch(MethodArgumentTypeMismatchException)
+}
+
+
+class com.dudu.powerbank.protocol.controller.EMQXController {
+- EMQXConfig emqxConfig
+- Environment env
+- RedisTemplate redisTemplate
+- NotityService notityService
+- RentServiceImpl rentService
++ R message(String)
++ R event(String)
+- String getRedisKey(String,String)
+}
+
+
+class com.dudu.powerbank.protocol.iot.ProtocolV1Utils {
++ {static} String formatPrettyByte(byte)
++ {static} String formatPrettyBytes(byte[])
++ {static} short bytesToShort(byte[])
++ {static} byte[] shortToBytes(short)
++ {static} byte[] hexStrToBytes(String)
+}
+
+interface com.dudu.powerbank.business.service.interfaces.IRoleService {
+~ RoleDTO.RoleResponseDTO saveRole(RoleDTO.RoleCreateDTO)
+~ RoleDTO.RoleResponseDTO updateRole(RoleDTO.RoleCreateDTO,Long)
+~ List<RoleDTO.RoleResponseDTO> findAllRoles()
+~ RoleDTO.RoleResponseDTO findRoleById(Long)
+~ List<RoleDTO.RoleResponseDTO> findAllByOrderByIdAsc()
+~ RoleDTO.RoleResponseDTO findByName(String)
+~ String deleteRole(Long)
+}
+
+enum com.dudu.powerbank.business.persistence.entity.PromotionType {
++  PERCENTAGE_DISCOUNT
++  FIXED_DISCOUNT
++  FREE_MINUTES
++  BONUS_CREDIT
++  FIRST_RENT_FREE
+}
+
+class com.dudu.powerbank.protocol.iot.message.reply.PopupSnReply {
+- byte[] bytes
+- int controlIndex
+- String state
+- String powerbankSn
+- boolean success
+}
+
+class com.dudu.powerbank.protocol.iot.message.SendCommand {
+- String cmd
+- String data
+- String io
+- String message
++ {static} SendCommand check()
++ {static} SendCommand checkAll()
++ {static} SendCommand popupHole(String,String)
++ {static} SendCommand popupSN(String)
++ {static} SendCommand uploadAll()
++ {static} SendCommand reboot()
+}
+
+
+class com.dudu.powerbank.business.persistence.entity.UserEntity {
+- Long id
+- String username
+- String password
+- String email
+- boolean status
+- Float accountBalance
+- LocalDateTime createdAt
+- LocalDate lastRentalDate
+- Integer totalRentals
+- UserType userType
+- List<RentEntity> rents
+- Set<RoleEntity> roles
+- RentalPointEntity assignedRentalPoint
++ void discountBalance(Float)
++ void addBalance(Float)
++ void setUserType()
++ boolean hasRole(Role)
++ boolean isCustomer()
++ boolean isSalesman()
++ boolean isAdmin()
++ boolean canRent()
+}
+
+
+class com.dudu.powerbank.business.service.implementation.AppliedPromotionServiceImpl {
+- IAppliedPromotionRepository appliedPromotionRepository
+- IUserRepository userRepository
+- IRentRepository rentRepository
+- IPromotionRepository promotionRepository
+- ModelMapper modelMapper
++ void saveAppliedPromotion(AppliedPromotionEntity)
++ AppliedPromotionDTO.AppliedPromotionResponseDTO updateAppliedPromotion(AppliedPromotionDTO.AppliedPromotionCreateDTO,Long)
++ List<AppliedPromotionDTO.AppliedPromotionResponseDTO> findAllAppliedPromotion()
++ List<AppliedPromotionDTO.AppliedPromotionResponseDTO> findAllByOrderByIdAsc()
++ AppliedPromotionDTO.AppliedPromotionResponseDTO findAppliedPromotionById(Long)
++ String deleteAppliedPromotion(Long)
+}
+
+
+class com.dudu.powerbank.security.component.DelegatedAuthenticationEntryPoint {
+- HandlerExceptionResolver resolver
++ void commence(HttpServletRequest,HttpServletResponse,AuthenticationException)
+}
+
+
+class com.dudu.powerbank.business.presentation.dto.PromotionDTO {
+}
+class com.dudu.powerbank.business.presentation.dto.PromotionDTO$PromotionCreateDTO {
+- String name
+- PromotionType type
+- UserType targetUserType
+- Float discountValue
+- Integer freeMinutes
+- Float bonusCredit
+- String applicableDays
+- String startTime
+- String endTime
+- Float minBalanceRequired
+- Integer maxUsesPerUser
+- LocalDateTime startDate
+- LocalDateTime endDate
+- Boolean isActive
+- String description
+}
+
+class com.dudu.powerbank.business.presentation.dto.PromotionDTO$PromotionResponseDTO {
+- Long id
+- String name
+- PromotionType type
+- UserType targetUserType
+- Float discountValue
+- Integer freeMinutes
+- Float bonusCredit
+- String applicableDays
+- LocalTime startTime
+- LocalTime endTime
+- Float minBalanceRequired
+- Integer maxUsesPerUser
+- LocalDateTime startDate
+- LocalDateTime endDate
+- Boolean isActive
+- String description
+- LocalDateTime createdAt
+}
+
+class com.dudu.powerbank.protocol.service.NotityService {
+- NotifyConfig notifyConfig
+- ThreadPoolTaskExecutor notityTaskExecutor
++ void notifyMessage(String,NotifyMessage.MessageType,Long,Object)
++ void notifyMessage(String,NotifyMessage.MessageType,Object)
+}
+
+
+class com.dudu.powerbank.protocol.iot.message.serialport.SerialPortException {
+- SerialPortError serialPortError
++ SerialPortError getSerialPortError()
++ {static} void main(String[])
+}
+
+
+class com.dudu.powerbank.business.persistence.entity.RoleEntity {
+- long id
+- Role name
+}
+
+class com.dudu.powerbank.protocol.notify.message.CheckMessage {
+}
+class com.dudu.powerbank.security.configuration.SecurityConfig {
+- JwtUtils jwtUtils
++ SecurityFilterChain securityFilterChain(HttpSecurity)
++ AuthenticationManager authenticationManager(AuthenticationConfiguration)
++ AuthenticationProvider authenticationProvider(UserDetailServiceImpl)
++ PasswordEncoder passwordEncoder()
+}
+
+
+class com.dudu.powerbank.config.OpenApiConfig {
++ OpenAPI customOpenAPI()
+}
+
+class com.dudu.powerbank.business.presentation.controller.PromotionController {
+~ PromotionServiceImpl promotionServiceImpl
++ ResponseEntity<?> createPromotion(PromotionDTO.PromotionCreateDTO,BindingResult)
++ ResponseEntity<?> updatePromotion(PromotionDTO.PromotionCreateDTO,BindingResult,Long)
++ ResponseEntity<?> deletePromotion(Long)
++ ResponseEntity<?> findAllPromotions()
++ ResponseEntity<?> findPromotionById(Long)
++ ResponseEntity<?> handleTypeMismatch(MethodArgumentTypeMismatchException)
+}
+
+
+class com.dudu.powerbank.protocol.iot.message.reply.CheckReply {
+- byte[] bytes
+- List<Control> controlList
+- List<Hole> holeList
+- boolean success
+}
+
+interface com.dudu.powerbank.business.service.interfaces.IUserService {
+~ UserResponseDTO saveUser(UserCreateDTO)
+~ UserResponseDTO updateUser(UserCreateDTO,Long)
+~ UserResponseDTO updateUserAccountBalance(Float,Long)
+~ List<UserResponseDTO> findAllUsers()
+~ UserResponseDTO findUserById(Long)
+~ List<UserResponseDTO> findAllByOrderByIdAsc()
+~ UserResponseDTO findUserByUsername(String)
+~ String deleteUser(Long)
+}
+
+class com.dudu.powerbank.protocol.config.MqttOutboundConfig {
+- MqttPahoClientFactory mqttClientFactory
+- EMQXConfig emqxConfig
++ MqttPahoMessageHandler mqttOutboundHandler()
+}
+
+
+interface com.dudu.powerbank.business.persistence.repository.IRoleRepository {
+~ Optional<RoleEntity> findByName(Role)
+~ Optional<RoleEntity> findAllByOrderByIdAsc()
+}
+
+class com.dudu.powerbank.business.persistence.entity.PasswordResetTokenEntity {
+- Long id
+- String token
+- UserEntity user
+- LocalDateTime expiryDate
+- boolean used
+- void onCreate()
++ boolean isExpired()
++ boolean isValid()
+}
+
+
+class com.dudu.powerbank.protocol.vo.MqttVO {
+}
+enum com.dudu.powerbank.protocol.vo.ErrorCode {
++  SEND_OFFLINE
++  SEND_TIMEOUT
++  SEND_UNKNOW_ERROR
++  PROCESSING
++  REPLY_TIMEOUT
++  REPLY_UNKNOW_ERROR
++  MESSAGE_NOT_FOUND
++  DEVICE_FAILURE
+- String describe
+}
+
+class com.dudu.powerbank.protocol.vo.MqttVO$BaseVO {
+- String messageId
+- MessageInfo messageInfo
+- boolean success
+- ErrorCode errorCode
+}
+
+class com.dudu.powerbank.protocol.vo.MqttVO$CheckVO {
+- CheckReply checkReply
+}
+
+class com.dudu.powerbank.protocol.vo.MqttVO$PopupHoleVO {
+- PopupHoleReply popupHoleReply
+}
+
+class com.dudu.powerbank.protocol.vo.MqttVO$PopupSnVO {
+- PopupSnReply popupSnReply
+}
+
+class com.dudu.powerbank.protocol.vo.MqttVO$UploadAllVO {
+}
+class com.dudu.powerbank.protocol.vo.MqttVO$RebootVO {
+}
+class com.dudu.powerbank.protocol.vo.ResEmqxMessageVO {
+- String messageId
+- String clientId
+- String messageType
+- Long uploadTime
+- Long notifyTime
+- JSONObject data
+}
+
+class com.dudu.powerbank.protocol.service.mqtt.PupupSnMqttService {
+- EMQXApi emqxApi
++ MqttVO.PopupSnVO sendMessage(String,String,String)
+- void handlerMessage(String,String)
++ MqttVO.PopupSnVO replyMessage(String,String)
+}
+
+
+interface com.dudu.powerbank.business.persistence.repository.IRentalPointRepository {
+~ List<RentalPointEntity> findAllByOrderByIdAsc()
+~ Optional<RentalPointEntity> findByName(String)
+~ List<RentalPointEntity> findBySalesmenId(Long)
+}
+
+class com.dudu.powerbank.business.presentation.dto.CabinetDTO {
+}
+class com.dudu.powerbank.business.presentation.dto.CabinetDTO$CabinetCreateDTO {
+- String imei
+- String simUUID
+}
+
+class com.dudu.powerbank.business.presentation.dto.CabinetDTO$CabinetSummaryDTO {
+- Long id
+- String imei
+- boolean state
+- Integer availableSlots
+- String simUUID
+- Integer cantHole
+- boolean online
+}
+
+class com.dudu.powerbank.business.presentation.dto.CabinetDTO$CabinetResponseDTO {
+- Long id
+- String imei
+- boolean state
+- Integer availableSlots
+- String simUUID
+- Integer cantHole
+- boolean online
+- List<PowerbankDTO.PowerbankSummaryDTO> powerbanksList
+}
+
+interface com.dudu.powerbank.business.service.interfaces.IAppliedPromotionService {
+~ void saveAppliedPromotion(AppliedPromotionEntity)
+~ AppliedPromotionDTO.AppliedPromotionResponseDTO updateAppliedPromotion(AppliedPromotionDTO.AppliedPromotionCreateDTO,Long)
+~ List<AppliedPromotionDTO.AppliedPromotionResponseDTO> findAllAppliedPromotion()
+~ List<AppliedPromotionDTO.AppliedPromotionResponseDTO> findAllByOrderByIdAsc()
+~ AppliedPromotionDTO.AppliedPromotionResponseDTO findAppliedPromotionById(Long)
+~ String deleteAppliedPromotion(Long)
+}
+
+interface com.dudu.powerbank.business.persistence.repository.IPromotionRepository {
+~ List<PromotionEntity> findAllByOrderByIdAsc()
+}
+
+class com.dudu.powerbank.business.presentation.dto.RoleDTO {
+}
+class com.dudu.powerbank.business.presentation.dto.RoleDTO$RoleCreateDTO {
+- Role name
+}
+
+class com.dudu.powerbank.business.presentation.dto.RoleDTO$RoleResponseDTO {
+- Long id
+- Role name
+}
+
+class com.dudu.powerbank.business.presentation.controller.PricingConfigController {
+- PricingConfigServiceImpl pricingConfigServiceImpl
++ ResponseEntity<?> createPricingConfig(PricingConfigDTO.PricingConfigCreateDTO,BindingResult)
++ ResponseEntity<?> updatePricingConfig(PricingConfigDTO.PricingConfigCreateDTO,BindingResult,Long)
++ ResponseEntity<?> deletePricingConfig(Long)
++ ResponseEntity<?> findAllPricingConfig()
++ ResponseEntity<?> findPricingConfigById(Long)
++ ResponseEntity<?> handleTypeMismatch(MethodArgumentTypeMismatchException)
+}
+
+
+interface com.dudu.powerbank.business.persistence.repository.IPricingConfigRepository {
+~ List<PricingConfigEntity> findAllByOrderByIdAsc()
+~ List<PricingConfigEntity> findAllByIsActiveTrue()
+}
+
+class com.dudu.powerbank.protocol.service.mqtt.UploadAllMqttService {
++ MqttVO.UploadAllVO sendMessage(String,String)
++ MqttVO.UploadAllVO replyMessage(String,String)
+}
+
+interface com.dudu.powerbank.business.service.interfaces.IPowerbankService {
+~ PowerbankDTO.PowerbankResponseDTO savePowerbank(PowerbankDTO.PowerbankCreateDTO)
+~ PowerbankDTO.PowerbankResponseDTO updatePowerBank(PowerbankDTO.PowerbankCreateDTO,Long)
+~ String deletePowerBank(Long)
+~ List<PowerbankDTO.PowerbankResponseDTO> findAllPowerBanks()
+~ List<PowerbankDTO.PowerbankResponseDTO> findAllByOrderByIdAsc()
+~ PowerbankDTO.PowerbankResponseDTO findPowerBankById(Long)
+~ PowerbankDTO.PowerbankResponseDTO findBySerialNumber(String)
+}
+
+class com.dudu.powerbank.protocol.utils.MD5Generator {
++ {static} String generateSignature(String,String,String,String)
+- {static} String md5(String)
+}
+
+class com.dudu.powerbank.protocol.iot.message.EMQXMessage {
+- String username
+- String topic
+- Long timestamp
+- Integer qos
+- Long publishReceivedAt
+- PubProps pubProps
+- String peerhost
+- String payload
+- String node
+- String id
+- Metadata metadata
+- String fromUsername
+- String fromClientid
+- Flags flags
+- String event
+- String clientid
+}
+
+class com.dudu.powerbank.protocol.iot.message.EMQXMessage$PubProps {
+- UserProperty userProperty
+}
+
+class com.dudu.powerbank.protocol.iot.message.EMQXMessage$PubProps$UserProperty {
+}
+class com.dudu.powerbank.protocol.iot.message.EMQXMessage$Metadata {
+- String ruleId
+}
+
+class com.dudu.powerbank.protocol.iot.message.EMQXMessage$Flags {
+- Boolean retain
+- Boolean dup
+}
+
+class com.dudu.powerbank.protocol.dto.ClientDTO {
+}
+class com.dudu.powerbank.protocol.dto.ClientDTO$GetOnlineStatusDTO {
+- String clientId
+}
+
+class com.dudu.powerbank.protocol.dto.ClientDTO$GetOnlineStatusListDTO {
+- String[] clientIdArr
+}
+
+class com.dudu.powerbank.business.service.implementation.PromotionServiceImpl {
+- IPromotionRepository promotionRepository
+- ModelMapper modelMapper
++ PromotionDTO.PromotionResponseDTO savePromotion(PromotionDTO.PromotionCreateDTO)
++ PromotionDTO.PromotionResponseDTO updatePromotion(PromotionDTO.PromotionCreateDTO,Long)
++ String deletePromotion(Long)
++ List<PromotionDTO.PromotionResponseDTO> findAllPromotions()
++ List<PromotionDTO.PromotionResponseDTO> findAllByOrderByIdAsc()
++ PromotionDTO.PromotionResponseDTO findPromotionById(Long)
++ List<PromotionEntity> findApplicablePromotions(UserEntity,LocalDate)
++ PromotionEntity selectBestPromotion(List<PromotionEntity>)
+}
+
+
+class com.dudu.powerbank.protocol.iot.message.MessageInfo {
++ {static} Integer MESSAGE_INFO_CACHE_MS
++ {static} Integer COMMAND_CHECK_TIMEOUT_MS
++ {static} Integer COMMAND_POPUP_HOLE_TIMEOUT_MS
++ {static} Integer COMMAND_POPUP_SN_TIMEOUT_MS
+- String sendPayload
+- String replyPayload
+- String messageId
+- Command command
+- Step step
+- Long startTime
+- Long finishTime
+- Long timeoutTime
+- Long ttl
+- Boolean state
+- MessageInfo.ErrorCode errorCode
+- String errorMessage
++ {static} MessageInfo init(Command,String)
+}
+
+
+enum com.dudu.powerbank.protocol.iot.message.Command {
++  CHECK
++  CHECK_ALL
++  POPUP_HOLE
++  POPUP_SN
++  UPLOAD_ALL
++  REBOOT
+- String describe
+}
+
+enum com.dudu.powerbank.protocol.iot.message.Step {
++  SEND
++  REPLY
+- String describe
+}
+
+enum com.dudu.powerbank.protocol.iot.message.ErrorCode {
++  SEND_OFFLINE
++  SEND_TIMEOUT
++  SEND_UNKNOW_ERROR
++  PROCESSING
++  REPLY_TIMEOUT
++  REPLY_UNKNOW_ERROR
+- String describe
+}
+
+class com.dudu.powerbank.protocol.common.R {
+- {static} long serialVersionUID
+- int code
+- int type
+- String msg
+- T data
+- Long time
++ {static} R<T> ok()
++ {static} R<T> ok(T)
+~ {static} R<T> restResult(T,int,int,String)
+}
+
+
+enum com.dudu.powerbank.protocol.iot.message.serialport.SerialPortError {
++  UNKNOW
++  HEAD_CODE
++  PACKAGE_SIZE
++  VERIFY
++  CMD
+- int code
+- String msg
++ int getCode()
++ String getMsg()
+}
+
+
+class com.dudu.powerbank.business.service.implementation.RentServiceImpl {
+- IRentRepository rentRepository
+- IPricingConfigRepository pricingConfigRepository
+- ICabinetRepository cabinetRepository
+- IPowerbankRepository powerbankRepository
+- IUserRepository userRepository
+- IRentalPointRepository rentalPointRepository
+- PromotionServiceImpl promotionServiceImpl
+- AppliedPromotionServiceImpl appliedPromotionServiceImpl
+- CheckMqttService checkMqttService
+- PupupSnMqttService pupupSnMqttService
+- ModelMapper modelMapper
++ RentDTO.RentResponseDTO saveRent(RentDTO.RentCreateDTO,String)
++ void completeRent(String,String)
++ RentDTO.RentResponseDTO updateRent(RentDTO.RentCreateDTO,Long)
++ String deleteRent(Long)
++ List<RentDTO.RentResponseDTO> findAllRents()
++ List<RentDTO.RentResponseDTO> findAllByOrderByIdAsc()
++ List<RentEntity> findByStateAndPowerbanks_SerialNumber(State,String)
++ RentDTO.RentResponseDTO findRentById(Long)
++ List<RentDTO.RentResponseDTO> findRentsByRentalPoint(Long)
++ boolean canSalesmanAccessRentalPoint(String,Long)
+- void validateRentDate(RentEntity)
+- void setTotalRentCost(RentEntity,PromotionEntity,int)
+- float calculateAdjustedCost(RentEntity,LocalDateTime)
+- RentDTO.RentResponseDTO convertToRentResponseDTO(RentEntity)
+}
+
+
+enum com.dudu.powerbank.protocol.iot.OnlineStatus {
++  ERROR
++  ONLINE
++  OFFLINE
+- String describe
++ String getDescribe()
++ String toString()
+}
+
+
+class com.dudu.powerbank.protocol.common.GlobalException {
++ R<String> handleException(Exception)
++ R<String> handleIllegalArgumentException(IllegalArgumentException)
++ R<String> handleBindException(BindException)
+}
+
+class com.dudu.powerbank.protocol.vo.ClientVO {
+}
+class com.dudu.powerbank.protocol.vo.ClientVO$OnlineStatusVO {
+- String clientId
+- OnlineStatus onlineStatus
+}
+
+interface com.dudu.powerbank.business.service.interfaces.IAuthService {
+~ LoginDTO.LoginResponseDTO login(LoginDTO.LoginRequestDTO)
+~ void logout()
+~ void processForgotPassword(String)
+~ void resetPassword(String,String)
+~ void changePassword(String,String,String)
+~ void activateAccount(String)
+~ String createActivationToken(UserEntity)
+}
+
+class com.dudu.powerbank.business.service.implementation.AuthServiceImpl {
+- AuthenticationManager authenticationManager
+- JwtUtils jwtUtils
+- IUserRepository userRepository
+- AccountActivationTokenServiceImpl activationTokenService
+- PasswordResetTokenServiceImpl passwordResetTokenService
+- IEmailService emailService
+- PasswordEncoder passwordEncoder
++ LoginDTO.LoginResponseDTO login(LoginDTO.LoginRequestDTO)
++ void logout()
++ void processForgotPassword(String)
++ void resetPassword(String,String)
++ void changePassword(String,String,String)
++ void activateAccount(String)
++ String createActivationToken(UserEntity)
+}
+
+
+class com.dudu.powerbank.protocol.config.MqttTaskConfig {
++ {static} String MQTT_TASK_EXECUTOR
++ ThreadPoolTaskExecutor threadPoolExecutor()
+}
+
+
+class com.dudu.powerbank.protocol.notify.message.PopupHoleMessage {
+}
+class com.dudu.powerbank.security.jwt.JwtUtils {
+- String privateKey
+- String userGenerator
+- long expirationMs
++ String createToken(Authentication)
++ DecodedJWT validateToken(String)
++ String extractUsername(DecodedJWT)
++ Claim getSpecificClaim(DecodedJWT,String)
+}
+
+
+interface com.dudu.powerbank.business.persistence.repository.ICabinetRepository {
+~ List<CabinetEntity> findAllByOrderByIdAsc()
+~ Optional<CabinetEntity> findByImei(String)
+}
+
+class com.dudu.powerbank.business.persistence.entity.AppliedPromotionEntity {
+- Long id
+- UserEntity user
+- PromotionEntity promotionRule
+- RentEntity rent
+- LocalDateTime appliedDate
+- Float discountAmount
+- Integer freeMinutesUsed
+- Float bonusCreditGiven
+- Float originalCost
+- Float finalCost
+# void onCreate()
+}
+
+
+class com.dudu.powerbank.protocol.iot.message.reply.ReturnReply {
+- byte[] bytes
+- int controlIndex
+- int holeIndex
+- int area
+- String powerbankSn
+- String state
+- int softVersion
+- int soc
+- boolean success
+}
+
+class com.dudu.powerbank.protocol.iot.message.serialport.SerialPortData {
+- byte[] bytes
+- byte head
+- byte[] length
+- byte cmd
+- byte[] data
+- byte verify
++ {static} byte checkCmd(byte[])
++ {static} byte checkVerify(byte[],boolean)
++ {static} void main(String[])
+}
+
+
+class com.dudu.powerbank.protocol.dto.ConnectResponseDTO {
+- int code
+- int type
+- String data
+- String msg
+- long time
+}
+
+class com.dudu.powerbank.business.presentation.controller.CabinetController {
+- CabinetServiceImpl cabinetService
++ ResponseEntity<?> createCabinet(CabinetDTO.CabinetCreateDTO,BindingResult)
++ ResponseEntity<?> updateCabinet(CabinetDTO.CabinetCreateDTO,BindingResult,Long)
++ ResponseEntity<?> deleteCabinet(Long)
++ ResponseEntity<?> findAllCabinets()
++ ResponseEntity<?> findCabinetById(Long)
++ ResponseEntity<?> handleTypeMismatch(MethodArgumentTypeMismatchException)
+}
+
+
+class com.dudu.powerbank.protocol.service.mqtt.CheckMqttService {
++ MqttVO.CheckVO sendMessage(String,String,boolean)
+- void handlerMessage(String,String)
++ MqttVO.CheckVO replyMessage(String,String)
+}
+
+class com.dudu.powerbank.protocol.iot.message.reply.Control {
+- int controlIndex
+- int undefined1
+- int undefined2
+- int temp
+- int softVersion
+- int hardVersion
+- byte[] bytes
+}
+
+class com.dudu.powerbank.protocol.dto.RentboxClientDTO {
+}
+class com.dudu.powerbank.protocol.dto.RentboxClientDTO$ConnectDTO {
+- String simUUID
+- String simMobile
+- String uuid
+- Long deviceId
+- String sign
+}
+
+class com.dudu.powerbank.protocol.dto.RentboxClientDTO$ConfigDTO {
+- String rentboxSN
+- String sign
+}
+
+class com.dudu.powerbank.protocol.dto.RentboxClientDTO$ReturnDTO {
+- String rentboxSN
+- String singleSN
+- Integer hole
+- String sign
+}
+
+class com.dudu.powerbank.protocol.dto.RentboxClientDTO$UploadDTO {
+- String rentboxSN
+- String signal
+- String sign
+}
+
+class com.dudu.powerbank.protocol.vo.RentboxClientVO {
+}
+class com.dudu.powerbank.protocol.vo.RentboxClientVO$ConnectVO {
+- String rentboxSN
+- String sign
+}
+
+class com.dudu.powerbank.business.presentation.dto.PricingConfigDTO {
+}
+class com.dudu.powerbank.business.presentation.dto.PricingConfigDTO$PricingConfigCreateDTO {
+- String name
+- Float costPerHour
+- Boolean isActive
+- Float lateReturnPenaltyRate
+}
+
+class com.dudu.powerbank.business.presentation.dto.PricingConfigDTO$PricingConfigResponseDTO {
+- Long id
+- String name
+- Float costPerHour
+- Boolean isActive
+- Float lateReturnPenaltyRate
+- LocalDateTime createdAt
+}
+
+class com.dudu.powerbank.protocol.service.mqtt.MqttService {
+- MqttPahoMessageHandler mqttOutboundHandler
+# RedisTemplate redisTemplate
+# EMQXApi emqxApi
+# EMQXConfig emqxConfig
+~ Environment env
+# ThreadPoolTaskExecutor mqttTaskThreadPool
++ void sendToMqtt(String,String)
+# String getRedisKey(String,String)
+# void cacheMessageInfo(String,String,MessageInfo)
+# MessageInfo getMessageInfo(String,String)
+}
+
+
+class com.dudu.powerbank.protocol.config.EMQXConfig {
+- String productKey
+- String authentication
+- String mqttUrl
+- Integer mqttPort
+- String mqttUsername
+- String mqttPassword
+- String mqttClientId
+- String apiUrl
+- String apiUsername
+- String apiPassword
+- String topicGet
+- String topicUpdate
+- String topicHeart
+}
+
+class com.dudu.powerbank.business.service.implementation.RoleServiceImpl {
+- IRoleRepository roleRepository
+- ModelMapper modelMapper
++ RoleDTO.RoleResponseDTO saveRole(RoleDTO.RoleCreateDTO)
++ RoleDTO.RoleResponseDTO updateRole(RoleDTO.RoleCreateDTO,Long)
++ List<RoleDTO.RoleResponseDTO> findAllRoles()
++ RoleDTO.RoleResponseDTO findRoleById(Long)
++ List<RoleDTO.RoleResponseDTO> findAllByOrderByIdAsc()
++ RoleDTO.RoleResponseDTO findByName(String)
++ String deleteRole(Long)
+}
+
+
+class com.dudu.powerbank.protocol.notify.NotifyMessage {
+- String messageId
+- String clientId
+- MessageType messageType
+- Long uploadTime
+- Long notifyTime
+- T data
+}
+
+enum com.dudu.powerbank.protocol.notify.MessageType {
++  MESSAGE_RETURN
++  MESSAGE_CHECK
++  MESSAGE_CHECK_ALL
++  MESSAGE_UPLOAD_ALL
++  MESSAGE_POPUP_HOLE
++  MESSAGE_POPUP_SN
++  EVENT_ONLINE
++  EVENT_OFFLINE
+- String describe
+}
+
+class com.dudu.powerbank.protocol.notify.event.OfflineEvent {
+- String reason
+- String clientHost
+- String serverHost
+}
+
+class com.dudu.powerbank.protocol.iot.ConnectInfo {
+- String clientId
+- String productKey
+- String host
+- Integer port
++ String userName
++ String password
+- Long time
++ String getConnectStr()
+}
+
+
+class com.dudu.powerbank.business.presentation.dto.LoginDTO {
+}
+class com.dudu.powerbank.business.presentation.dto.LoginDTO$LoginRequestDTO {
+- String username
+- String password
+}
+
+class com.dudu.powerbank.business.presentation.dto.LoginDTO$LoginResponseDTO {
+- String token
+- String type
+- String username
+- Set<String> authorities
+- Long expiresIn
+}
+
+class com.dudu.powerbank.business.service.implementation.PasswordResetTokenServiceImpl {
+- int expirationMinutes
+- IPasswordResetTokenRepository tokenRepository
+- IUserRepository userRepository
+- PasswordEncoder passwordEncoder
++ String createPasswordResetToken(UserEntity)
++ boolean validateToken(String)
++ void resetPassword(String,String)
++ void cleanupExpiredTokens()
+}
+
+
+class com.dudu.powerbank.protocol.notify.event.OnlineEvent {
+- String clientHost
+- String serverHost
+}
+
+
+
+com.dudu.powerbank.business.service.interfaces.IPricingConfigService <|.. com.dudu.powerbank.business.service.implementation.PricingConfigServiceImpl
+com.dudu.powerbank.protocol.iot.message.reply.CheckReply <|-- com.dudu.powerbank.protocol.notify.message.UploadAllMessage
+com.dudu.powerbank.business.service.interfaces.ICabinetService <|.. com.dudu.powerbank.business.service.implementation.CabinetServiceImpl
+com.dudu.powerbank.protocol.service.mqtt.MqttService <|-- com.dudu.powerbank.protocol.service.mqtt.PupupHoleMqttService
+com.dudu.powerbank.protocol.config.NotifyConfig +.. com.dudu.powerbank.protocol.config.NotifyConfig$Notify
+org.springframework.web.filter.OncePerRequestFilter <|-- com.dudu.powerbank.security.filter.JwtTokenValidator
+com.dudu.powerbank.business.presentation.dto.RentDTO +.. com.dudu.powerbank.business.presentation.dto.RentDTO$RentCreateDTO
+com.dudu.powerbank.business.presentation.dto.RentDTO +.. com.dudu.powerbank.business.presentation.dto.RentDTO$RentSummaryDTO
+com.dudu.powerbank.business.presentation.dto.RentDTO +.. com.dudu.powerbank.business.presentation.dto.RentDTO$RentResponseDTO
+com.dudu.powerbank.business.presentation.dto.UserDTO +.. com.dudu.powerbank.business.presentation.dto.UserDTO$UserCreateDTO
+com.dudu.powerbank.business.presentation.dto.UserDTO +.. com.dudu.powerbank.business.presentation.dto.UserDTO$UserSummaryDTO
+com.dudu.powerbank.business.presentation.dto.UserDTO +.. com.dudu.powerbank.business.presentation.dto.UserDTO$UserResponseDTO
+com.dudu.powerbank.business.presentation.dto.UserDTO +.. com.dudu.powerbank.business.presentation.dto.UserDTO$UserUpdateBalanceDTO
+org.springframework.data.jpa.repository.JpaRepository <|-- com.dudu.powerbank.business.persistence.repository.IPowerbankRepository
+com.dudu.powerbank.business.service.interfaces.IRentalPointService <|.. com.dudu.powerbank.business.service.implementation.RentalPointServiceImpl
+com.dudu.powerbank.business.service.interfaces.IPowerbankService <|.. com.dudu.powerbank.business.service.implementation.PowerbankServiceImpl
+com.dudu.powerbank.business.presentation.dto.RentalPointDTO +.. com.dudu.powerbank.business.presentation.dto.RentalPointDTO$RentalPointCreateDTO
+com.dudu.powerbank.business.presentation.dto.RentalPointDTO +.. com.dudu.powerbank.business.presentation.dto.RentalPointDTO$RentalPointResponseDTO
+com.dudu.powerbank.business.presentation.dto.RentalPointDTO +.. com.dudu.powerbank.business.presentation.dto.RentalPointDTO$RentalPointSummaryDTO
+com.dudu.powerbank.business.service.interfaces.IEmailService <|.. com.dudu.powerbank.business.service.implementation.EmailServiceImpl
+com.dudu.powerbank.protocol.iot.message.reply.PopupSnReply <|-- com.dudu.powerbank.protocol.notify.message.PopupSnMessage
+com.dudu.powerbank.protocol.service.mqtt.MqttService <|-- com.dudu.powerbank.protocol.service.mqtt.RebootMqttService
+com.dudu.powerbank.business.presentation.dto.AppliedPromotionDTO +.. com.dudu.powerbank.business.presentation.dto.AppliedPromotionDTO$AppliedPromotionCreateDTO
+com.dudu.powerbank.business.presentation.dto.AppliedPromotionDTO +.. com.dudu.powerbank.business.presentation.dto.AppliedPromotionDTO$AppliedPromotionSummaryDTO
+com.dudu.powerbank.business.presentation.dto.AppliedPromotionDTO +.. com.dudu.powerbank.business.presentation.dto.AppliedPromotionDTO$AppliedPromotionResponseDTO
+com.dudu.powerbank.protocol.dto.MqttDTO +.. com.dudu.powerbank.protocol.dto.MqttDTO$SendDTO
+com.dudu.powerbank.protocol.dto.MqttDTO +.. com.dudu.powerbank.protocol.dto.MqttDTO$ReplyDTO
+com.dudu.powerbank.protocol.dto.MqttDTO +.. com.dudu.powerbank.protocol.dto.MqttDTO$SendCheckDTO
+com.dudu.powerbank.protocol.dto.SendDTO <|-- com.dudu.powerbank.protocol.dto.MqttDTO$SendCheckDTO
+com.dudu.powerbank.protocol.dto.MqttDTO +.. com.dudu.powerbank.protocol.dto.MqttDTO$ReplyCheckDTO
+com.dudu.powerbank.protocol.dto.ReplyDTO <|-- com.dudu.powerbank.protocol.dto.MqttDTO$ReplyCheckDTO
+com.dudu.powerbank.protocol.dto.MqttDTO +.. com.dudu.powerbank.protocol.dto.MqttDTO$SendPopupHoleDTO
+com.dudu.powerbank.protocol.dto.SendDTO <|-- com.dudu.powerbank.protocol.dto.MqttDTO$SendPopupHoleDTO
+com.dudu.powerbank.protocol.dto.MqttDTO +.. com.dudu.powerbank.protocol.dto.MqttDTO$ReplyPopupHoleDTO
+com.dudu.powerbank.protocol.dto.ReplyDTO <|-- com.dudu.powerbank.protocol.dto.MqttDTO$ReplyPopupHoleDTO
+com.dudu.powerbank.protocol.dto.MqttDTO +.. com.dudu.powerbank.protocol.dto.MqttDTO$SendPopupSnDTO
+com.dudu.powerbank.protocol.dto.SendDTO <|-- com.dudu.powerbank.protocol.dto.MqttDTO$SendPopupSnDTO
+com.dudu.powerbank.protocol.dto.MqttDTO +.. com.dudu.powerbank.protocol.dto.MqttDTO$ReplyPopupSnDTO
+com.dudu.powerbank.protocol.dto.ReplyDTO <|-- com.dudu.powerbank.protocol.dto.MqttDTO$ReplyPopupSnDTO
+com.dudu.powerbank.protocol.dto.MqttDTO +.. com.dudu.powerbank.protocol.dto.MqttDTO$SendUploadAllDTO
+com.dudu.powerbank.protocol.dto.SendDTO <|-- com.dudu.powerbank.protocol.dto.MqttDTO$SendUploadAllDTO
+com.dudu.powerbank.protocol.dto.MqttDTO +.. com.dudu.powerbank.protocol.dto.MqttDTO$ReplyUploadAllDTO
+com.dudu.powerbank.protocol.dto.ReplyDTO <|-- com.dudu.powerbank.protocol.dto.MqttDTO$ReplyUploadAllDTO
+com.dudu.powerbank.protocol.dto.MqttDTO +.. com.dudu.powerbank.protocol.dto.MqttDTO$SendRebootDTO
+com.dudu.powerbank.protocol.dto.SendDTO <|-- com.dudu.powerbank.protocol.dto.MqttDTO$SendRebootDTO
+com.dudu.powerbank.protocol.dto.MqttDTO +.. com.dudu.powerbank.protocol.dto.MqttDTO$ReplyRebootDTO
+com.dudu.powerbank.protocol.dto.ReplyDTO <|-- com.dudu.powerbank.protocol.dto.MqttDTO$ReplyRebootDTO
+org.springframework.data.jpa.repository.JpaRepository <|-- com.dudu.powerbank.business.persistence.repository.IRentRepository
+org.springframework.data.jpa.repository.JpaRepository <|-- com.dudu.powerbank.business.persistence.repository.IPasswordResetTokenRepository
+org.springframework.security.core.userdetails.UserDetailsService <|.. com.dudu.powerbank.security.service.implementation.UserDetailServiceImpl
+com.dudu.powerbank.business.presentation.dto.PowerbankDTO +.. com.dudu.powerbank.business.presentation.dto.PowerbankDTO$PowerbankCreateDTO
+com.dudu.powerbank.business.presentation.dto.PowerbankDTO +.. com.dudu.powerbank.business.presentation.dto.PowerbankDTO$PowerbankSummaryDTO
+com.dudu.powerbank.business.presentation.dto.PowerbankDTO +.. com.dudu.powerbank.business.presentation.dto.PowerbankDTO$PowerbankResponseDTO
+org.springframework.data.jpa.repository.JpaRepository <|-- com.dudu.powerbank.business.persistence.repository.IAccountActivationTokenRepository
+org.springframework.data.jpa.repository.JpaRepository <|-- com.dudu.powerbank.business.persistence.repository.IUserRepository
+com.dudu.powerbank.protocol.iot.message.reply.ReturnReply <|-- com.dudu.powerbank.protocol.notify.message.ReturnMessage
+com.dudu.powerbank.business.service.interfaces.IUserService <|.. com.dudu.powerbank.business.service.implementation.UserServiceImpl
+org.springframework.data.jpa.repository.JpaRepository <|-- com.dudu.powerbank.business.persistence.repository.IAppliedPromotionRepository
+com.dudu.powerbank.business.service.interfaces.IAppliedPromotionService <|.. com.dudu.powerbank.business.service.implementation.AppliedPromotionServiceImpl
+org.springframework.security.web.AuthenticationEntryPoint <|.. com.dudu.powerbank.security.component.DelegatedAuthenticationEntryPoint
+com.dudu.powerbank.business.presentation.dto.PromotionDTO +.. com.dudu.powerbank.business.presentation.dto.PromotionDTO$PromotionCreateDTO
+com.dudu.powerbank.business.presentation.dto.PromotionDTO +.. com.dudu.powerbank.business.presentation.dto.PromotionDTO$PromotionResponseDTO
+com.dudu.powerbank.protocol.iot.message.serialport.Exception <|-- com.dudu.powerbank.protocol.iot.message.serialport.SerialPortException
+com.dudu.powerbank.protocol.iot.message.reply.CheckReply <|-- com.dudu.powerbank.protocol.notify.message.CheckMessage
+org.springframework.data.jpa.repository.JpaRepository <|-- com.dudu.powerbank.business.persistence.repository.IRoleRepository
+com.dudu.powerbank.protocol.vo.MqttVO +.. com.dudu.powerbank.protocol.vo.MqttVO$BaseVO
+com.dudu.powerbank.protocol.vo.MqttVO +.. com.dudu.powerbank.protocol.vo.MqttVO$CheckVO
+com.dudu.powerbank.protocol.vo.BaseVO <|-- com.dudu.powerbank.protocol.vo.MqttVO$CheckVO
+com.dudu.powerbank.protocol.vo.MqttVO +.. com.dudu.powerbank.protocol.vo.MqttVO$PopupHoleVO
+com.dudu.powerbank.protocol.vo.BaseVO <|-- com.dudu.powerbank.protocol.vo.MqttVO$PopupHoleVO
+com.dudu.powerbank.protocol.vo.MqttVO +.. com.dudu.powerbank.protocol.vo.MqttVO$PopupSnVO
+com.dudu.powerbank.protocol.vo.BaseVO <|-- com.dudu.powerbank.protocol.vo.MqttVO$PopupSnVO
+com.dudu.powerbank.protocol.vo.MqttVO +.. com.dudu.powerbank.protocol.vo.MqttVO$UploadAllVO
+com.dudu.powerbank.protocol.vo.BaseVO <|-- com.dudu.powerbank.protocol.vo.MqttVO$UploadAllVO
+com.dudu.powerbank.protocol.vo.MqttVO +.. com.dudu.powerbank.protocol.vo.MqttVO$RebootVO
+com.dudu.powerbank.protocol.vo.BaseVO <|-- com.dudu.powerbank.protocol.vo.MqttVO$RebootVO
+com.dudu.powerbank.protocol.service.mqtt.MqttService <|-- com.dudu.powerbank.protocol.service.mqtt.PupupSnMqttService
+org.springframework.data.jpa.repository.JpaRepository <|-- com.dudu.powerbank.business.persistence.repository.IRentalPointRepository
+com.dudu.powerbank.business.presentation.dto.CabinetDTO +.. com.dudu.powerbank.business.presentation.dto.CabinetDTO$CabinetCreateDTO
+com.dudu.powerbank.business.presentation.dto.CabinetDTO +.. com.dudu.powerbank.business.presentation.dto.CabinetDTO$CabinetSummaryDTO
+com.dudu.powerbank.business.presentation.dto.CabinetDTO +.. com.dudu.powerbank.business.presentation.dto.CabinetDTO$CabinetResponseDTO
+org.springframework.data.jpa.repository.JpaRepository <|-- com.dudu.powerbank.business.persistence.repository.IPromotionRepository
+com.dudu.powerbank.business.presentation.dto.RoleDTO +.. com.dudu.powerbank.business.presentation.dto.RoleDTO$RoleCreateDTO
+com.dudu.powerbank.business.presentation.dto.RoleDTO +.. com.dudu.powerbank.business.presentation.dto.RoleDTO$RoleResponseDTO
+org.springframework.data.jpa.repository.JpaRepository <|-- com.dudu.powerbank.business.persistence.repository.IPricingConfigRepository
+com.dudu.powerbank.protocol.service.mqtt.MqttService <|-- com.dudu.powerbank.protocol.service.mqtt.UploadAllMqttService
+com.dudu.powerbank.protocol.iot.message.EMQXMessage +.. com.dudu.powerbank.protocol.iot.message.EMQXMessage$PubProps
+com.dudu.powerbank.protocol.iot.message.EMQXMessage$PubProps +.. com.dudu.powerbank.protocol.iot.message.EMQXMessage$PubProps$UserProperty
+com.dudu.powerbank.protocol.iot.message.EMQXMessage +.. com.dudu.powerbank.protocol.iot.message.EMQXMessage$Metadata
+com.dudu.powerbank.protocol.iot.message.EMQXMessage +.. com.dudu.powerbank.protocol.iot.message.EMQXMessage$Flags
+com.dudu.powerbank.protocol.dto.ClientDTO +.. com.dudu.powerbank.protocol.dto.ClientDTO$GetOnlineStatusDTO
+com.dudu.powerbank.protocol.dto.ClientDTO +.. com.dudu.powerbank.protocol.dto.ClientDTO$GetOnlineStatusListDTO
+com.dudu.powerbank.business.service.interfaces.IPromotionService <|.. com.dudu.powerbank.business.service.implementation.PromotionServiceImpl
+java.io.Serializable <|.. com.dudu.powerbank.protocol.common.R
+com.dudu.powerbank.business.service.interfaces.IRentService <|.. com.dudu.powerbank.business.service.implementation.RentServiceImpl
+com.dudu.powerbank.protocol.common.RuntimeException <|-- com.dudu.powerbank.protocol.common.GlobalException
+com.dudu.powerbank.protocol.vo.ClientVO +.. com.dudu.powerbank.protocol.vo.ClientVO$OnlineStatusVO
+com.dudu.powerbank.business.service.interfaces.IAuthService <|.. com.dudu.powerbank.business.service.implementation.AuthServiceImpl
+com.dudu.powerbank.protocol.iot.message.reply.PopupHoleReply <|-- com.dudu.powerbank.protocol.notify.message.PopupHoleMessage
+org.springframework.data.jpa.repository.JpaRepository <|-- com.dudu.powerbank.business.persistence.repository.ICabinetRepository
+com.dudu.powerbank.protocol.service.mqtt.MqttService <|-- com.dudu.powerbank.protocol.service.mqtt.CheckMqttService
+com.dudu.powerbank.protocol.dto.RentboxClientDTO +.. com.dudu.powerbank.protocol.dto.RentboxClientDTO$ConnectDTO
+com.dudu.powerbank.protocol.dto.RentboxClientDTO +.. com.dudu.powerbank.protocol.dto.RentboxClientDTO$ConfigDTO
+com.dudu.powerbank.protocol.dto.RentboxClientDTO +.. com.dudu.powerbank.protocol.dto.RentboxClientDTO$ReturnDTO
+com.dudu.powerbank.protocol.dto.RentboxClientDTO +.. com.dudu.powerbank.protocol.dto.RentboxClientDTO$UploadDTO
+com.dudu.powerbank.protocol.vo.RentboxClientVO +.. com.dudu.powerbank.protocol.vo.RentboxClientVO$ConnectVO
+com.dudu.powerbank.business.presentation.dto.PricingConfigDTO +.. com.dudu.powerbank.business.presentation.dto.PricingConfigDTO$PricingConfigCreateDTO
+com.dudu.powerbank.business.presentation.dto.PricingConfigDTO +.. com.dudu.powerbank.business.presentation.dto.PricingConfigDTO$PricingConfigResponseDTO
+com.dudu.powerbank.business.service.interfaces.IRoleService <|.. com.dudu.powerbank.business.service.implementation.RoleServiceImpl
+com.dudu.powerbank.business.presentation.dto.LoginDTO +.. com.dudu.powerbank.business.presentation.dto.LoginDTO$LoginRequestDTO
+com.dudu.powerbank.business.presentation.dto.LoginDTO +.. com.dudu.powerbank.business.presentation.dto.LoginDTO$LoginResponseDTO
+@enduml
