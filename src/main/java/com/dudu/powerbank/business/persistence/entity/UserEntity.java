@@ -1,5 +1,6 @@
 package com.dudu.powerbank.business.persistence.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
@@ -33,6 +34,7 @@ public class UserEntity {
 
     @Column(nullable = false)
     @NotBlank(message = "Password is required")
+    @JsonIgnore  // nunca se serializa en respuestas
     private String password;
 
     @Column(nullable = false, unique = true)
@@ -42,7 +44,7 @@ public class UserEntity {
 
     @Column(nullable = false)
     @NotNull(message = "Status is required")
-    private boolean status = false; // ACTIVE or INACTIVE
+    private boolean status = false;
 
     @Column(name = "account_balance")
     @Min(value = 0, message = "Account balance must be at least 0")
@@ -87,7 +89,6 @@ public class UserEntity {
     public void setUserType() {
         if (this.totalRentals > 0)
             this.userType = UserType.REGULAR;
-
     }
 
     public boolean hasRole(Role role) {

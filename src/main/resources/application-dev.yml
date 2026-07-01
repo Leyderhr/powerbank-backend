@@ -1,21 +1,19 @@
-
-
 spring:
   data:
     redis:
       port: 6379
       host: 127.0.0.1
       database: 11
-      password:
+      password: ${REDIS_PASSWORD:}   # Variable de entorno
       timeout: 30s
       jedis:
         pool:
           enabled: true
-          min-idle: 2  # Aumentado de 0 a 2
-          max-idle: 20  # Aumentado de 8 a 20
-          max-active: 50  # Aumentado de 8 a 50 para MQTT concurrente
-          max-wait: 10s  # Cambiado de -1ms a 10s (evita espera infinita)
-          time-between-eviction-runs: 60s  # Limpieza de conexiones inactivas
+          min-idle: 2
+          max-idle: 20
+          max-active: 50
+          max-wait: 10s
+          time-between-eviction-runs: 60s
 
 emqx:
   productkey: powerbank
@@ -27,25 +25,15 @@ emqx:
   mqtt:
     url: tcp://mqtt.alascloud.com
     port: 1883
-    username: leyderBackend  # Tu api.username
-    password: lym123  # Tu api.password
+    username: ${EMQX_MQTT_USERNAME:leyderBackend}
+    password: ${EMQX_MQTT_PASSWORD:lym123}
     client-id: leyderBackend-${random.uuid}
   api:
-    url: mqtt.alascloud.com:18083/api/v5 #http://localhost:18083/api/v5
-    username: 5013e4e051986ebe
-    password: 8NeECtHO9A6kJCnvGhgKldsRPTDtkhNV9Cfj1JeSeXjPP
+    url: mqtt.alascloud.com:18083/api/v5
+    username: ${EMQX_API_USERNAME:5013e4e051986ebe}
+    password: ${EMQX_API_PASSWORD:8NeECtHO9A6kJCnvGhgKldsRPTDtkhNV9Cfj1JeSeXjPP}
 
 notifyList:
-#  - url: 127.0.0.1:9999/admin/iot/webhook
-#    timeout: 10000
-#    enabled: true
-
   - url: http://localhost:9010/powerbank-protocol-v1/notify/test/iot
     timeout: 15000
     enabled: true
-
-
-
-
-# nohup java -jar powerbank-protocol-1.0-SNAPSHOT.jar > /data/wwwroot/iot/logs/powerbank-protocol.log 2>&1 &
-

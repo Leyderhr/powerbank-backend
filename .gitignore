@@ -41,3 +41,6 @@ build/
 /vitepress/v1/node_modules/
 /vitepress/v1/.vitepress/cache
 /vitepress/v1/.vitepress/dist
+
+# Environment
+.env

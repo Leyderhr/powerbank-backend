@@ -2,13 +2,13 @@ package com.dudu.powerbank;
 
 import cn.hutool.core.lang.Console;
 import com.dudu.powerbank.protocol.utils.IpAddressUtil;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.web.context.WebServerApplicationContext;
 import org.springframework.context.annotation.Bean;
+import org.springframework.scheduling.annotation.EnableAsync;
 
 import java.util.List;
 
@@ -19,6 +19,7 @@ import java.util.List;
 @SpringBootApplication(exclude = {
         org.springframework.boot.autoconfigure.mail.MailSenderValidatorAutoConfiguration.class
 })
+@EnableAsync
 public class PowerbankProtocolApp
 {
     public static void main(String[] args )
